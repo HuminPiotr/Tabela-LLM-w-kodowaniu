@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabela LLM — edytor (dla promotorki)</title>
+<style>
+  :root{
+    --line:#d7dbe0; --head:#1f3a5f; --headtx:#fff;
+    --kryt:#c0392b; --wyw:#2e7d32; --ent:#1565c0; --nd:#6b7280;
+    --zebra:#f6f8fa; --note:#fff8e1; --noteln:#f0c000; --accent:#1f3a5f;
+  }
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:#1a1a1a; line-height:1.45; margin:0; padding:24px 22px; background:#eef1f4}
+  .wrap{max-width:1500px; margin:0 auto; background:#fff; border:1px solid var(--line);
+    border-radius:12px; padding:24px 24px 30px; box-shadow:0 1px 4px rgba(0,0,0,.06)}
+  h1{font-size:20px; margin:0 0 3px}
+  .sub{color:#555; font-size:13px; margin:0 0 16px}
+
+  .toolbar{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 14px;
+    padding:10px 12px; background:var(--zebra); border:1px solid var(--line); border-radius:9px}
+  button{font:inherit; font-size:13px; padding:7px 13px; border:1px solid var(--line);
+    background:#fff; border-radius:7px; cursor:pointer; transition:.12s}
+  button:hover{background:#eef3fb; border-color:#9db4d6}
+  button.primary{background:var(--accent); color:#fff; border-color:var(--accent)}
+  button.primary:hover{background:#274b78}
+  button.danger:hover{background:#fdecea; border-color:#e0a39c; color:var(--kryt)}
+  .spacer{flex:1}
+  .saved{font-size:12px; color:#2e7d32; opacity:0; transition:opacity .3s}
+  .saved.show{opacity:1}
+
+  .legend{font-size:12px; color:#444; margin:0 0 14px}
+  .tag{display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px;
+    font-weight:600; color:#fff; white-space:nowrap}
+  .t-kryt{background:var(--kryt)} .t-wyw{background:var(--wyw)}
+  .t-ent{background:var(--ent)} .t-nd{background:var(--nd)}
+
+  table{border-collapse:collapse; width:100%; font-size:12.5px; table-layout:fixed}
+  th,td{border:1px solid var(--line); padding:0; vertical-align:top; text-align:left}
+  thead th{background:var(--head); color:var(--headtx); font-weight:600; font-size:12px;
+    padding:8px 9px; position:sticky; top:0; z-index:2}
+  tbody tr:nth-child(even){background:var(--zebra)}
+  col.c-num{width:34px} col.c-src{width:15%} col.c-typ{width:8.5%} col.c-dane{width:11%}
+  col.c-mod{width:8%} col.c-rola{width:12.5%} col.c-wal{width:12%} col.c-wn{width:16%}
+  col.c-stan{width:9%} col.c-act{width:40px}
+
+  .cell{padding:7px 9px; min-height:34px; outline:none; word-wrap:break-word; overflow-wrap:anywhere}
+  .cell:focus{background:#fffbe6; box-shadow:inset 0 0 0 2px #f0c000}
+  .cell.title{font-weight:600}
+  .cell.subt{font-weight:400; color:#666; font-size:11px; padding-top:0; min-height:18px}
+  td.num{text-align:center; color:#999; font-variant-numeric:tabular-nums; padding:7px 4px}
+  td.act{text-align:center; padding:6px 2px}
+  select.stan{font:inherit; font-size:11.5px; width:100%; border:none; background:transparent;
+    padding:7px 6px; cursor:pointer; outline:none}
+  td.stan{padding:0}
+  td.stan[data-c="t-kryt"]{background:#fdecea} td.stan[data-c="t-wyw"]{background:#eaf5eb}
+  td.stan[data-c="t-ent"]{background:#e8f0fb} td.stan[data-c="t-nd"]{background:#f1f2f4}
+  .del{border:none; background:transparent; color:#bbb; cursor:pointer; font-size:15px; padding:4px 6px; border-radius:6px}
+  .del:hover{background:#fdecea; color:var(--kryt)}
+
+  .synth{margin-top:22px; padding:14px 18px; border:1px solid var(--line);
+    border-left:4px solid var(--head); border-radius:8px; background:#fbfcfe; font-size:13px}
+  .synth h2{font-size:15px; margin:0 0 8px; color:var(--head)}
+  .synth .cell{padding:6px 8px; border:1px dashed transparent; border-radius:6px}
+  .synth .cell:hover{border-color:var(--line)}
+  .hint{font-size:11.5px; color:#888; margin:4px 0 0}
+
+  @media print{
+    body{background:#fff; padding:0}
+    .wrap{border:none; box-shadow:none; max-width:none; padding:0}
+    .toolbar,.del,td.act,th.act,.hint{display:none !important}
+    col.c-act{width:0}
+    thead th{position:static}
+    select.stan{-webkit-appearance:none; appearance:none}
+    .synth{break-inside:avoid}
+    @page{size:A4 landscape; margin:11mm}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Użycie LLM do kodowania tekstów — edytor tabeli</h1>
+  <p class="sub">Klikaj w komórki, by edytować. Zmiany zapisują się automatycznie w tej przeglądarce. Do współpracy/archiwum użyj „Pobierz kopię".</p>
+
+  <div class="toolbar">
+    <button class="primary" onclick="addRow()">＋ Dodaj wiersz</button>
+    <button onclick="exportJSON()">💾 Pobierz kopię (.json)</button>
+    <button onclick="document.getElementById('imp').click()">📂 Wczytaj kopię</button>
+    <input type="file" id="imp" accept=".json" style="display:none" onchange="importJSON(event)">
+    <button onclick="exportCSV()">⬇ CSV (Excel)</button>
+    <button onclick="window.print()">🖨 Drukuj / PDF</button>
+    <span class="spacer"></span>
+    <span class="saved" id="saved">✓ zapisano</span>
+    <button class="danger" onclick="resetData()">↺ Przywróć dane wyjściowe</button>
+  </div>
+
+  <div class="legend">
+    <b>Stanowisko:</b>
+    <span class="tag t-kryt">krytyczne</span>
+    <span class="tag t-wyw">wyważone</span>
+    <span class="tag t-ent">entuzjastyczne</span>
+    <span class="tag t-nd">nie dotyczy</span>
+    &nbsp;— wybierasz z listy w kolumnie, kolor wiersza dostosuje się sam.
+  </div>
+
+  <table>
+    <colgroup>
+      <col class="c-num"><col class="c-src"><col class="c-typ"><col class="c-dane">
+      <col class="c-mod"><col class="c-rola"><col class="c-wal"><col class="c-wn">
+      <col class="c-stan"><col class="c-act">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>#</th><th>Autor / rok</th><th>Typ kodowania</th><th>Dane</th>
+        <th>Model LLM</th><th>Rola LLM</th><th>Walidacja zgodności</th>
+        <th>Główny wniosek</th><th>Stanowisko</th><th class="act"></th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <p class="hint">Wskazówka: Enter w komórce robi nową linię; klawisz Tab przechodzi do kolejnej komórki.</p>
+
+  <div class="synth">
+    <h2>Synteza (na spotkanie) — też edytowalna</h2>
+    <div class="cell" contenteditable="true" id="synth" oninput="saveSynth()"></div>
+  </div>
+
+</div>
+
+<script>
+const STORE = 'llm_tabela_v5';
+const STAN_OPTS = [
+  ["krytyczne","t-kryt"],
+  ["wyważone–krytyczne","t-kryt"],
+  ["wyważone","t-wyw"],
+  ["entuzjastyczno–wyważone","t-ent"],
+  ["entuzjastyczne","t-ent"],
+  ["nie dotyczy","t-nd"]
+];
+const COLS = [
+  ["typ","Typ kodowania"],["dane","Dane"],["model","Model LLM"],
+  ["rola","Rola LLM"],["walidacja","Walidacja zgodności"],["wniosek","Główny wniosek"]
+];
+
+const SEED = {
+  rows: [
+    {title:"Tai et al. 2024", subt:"An Examination of the Use of LLMs to Aid Analysis of Textual Data · Int. J. Qualitative Methods · notatka: tai_et_al_2024.md · ⭐ główny punkt odniesienia",
+     typ:"dedukcyjne", dane:"3 fragmenty wywiadów (naukowcy STEM, projekt Crossover); 5 kodów",
+     model:"ChatGPT 3.5", rola:"dodatkowy „rater\"/walidacja; 160 iteracji",
+     walidacja:"LLMq (odsetek „tak\" w iteracjach), cutoff 0.950; porównanie z 3 koderami ludzkimi",
+     wniosek:"wielokrotne iteracje stabilniejsze niż 1 odpowiedź; LLM jako dodatkowy rater bez rekrutacji; rozbieżności produktywne (rewizja codebooka)",
+     stan:"wyważone"},
+    {title:"Dunivin 2025", subt:"Scaling hermeneutics: a guide to qualitative coding with LLMs for reflexive content analysis · EPJ Data Science · ⭐ drugi główny punkt odniesienia (dedukcja + Cohen's κ)",
+     typ:"dedukcyjne (content analysis wg codebooka; workflow hybrydowy człowiek+LLM)",
+     dane:"fragmenty artykułów New York Times (1970–2023) o W.E.B. Du Bois; gold standard 111 akapitów; kody socjo-historyczne",
+     model:"GPT-4 (główny) + GPT-3.5 (porównanie); temperatura 0",
+     rola:"po walidacji zastępuje ręczne kodowanie przy skalowaniu; człowiek zachowuje przywództwo interpretacyjne",
+     walidacja:"Cohen's κ + Gwet's AC1 + F1 vs gold standard; GPT-4 κ do 0.79–1.00 (3/9 tasków > 0.75); GPT-3.5 śr. 0.34",
+     wniosek:"GPT-4 ≈ człowiek w dedukcji; chain-of-thought i „jeden kod = jeden prompt\" podnoszą zgodność; definicje kodów przepisać „pod maszynę\"; gold standard dzielić na train/test",
+     stan:"wyważone"},
+    {title:"Oksanen et al. 2025 — LLMCode", subt:"notatka: oksanen_et_al_2025.md + pełne tłumaczenie",
+     typ:"oba (główny nacisk: indukcyjne)", dane:"posty z Reddita (gry) + transkrypcje wywiadów; 26 projektantów (2 badania)",
+     model:"GPT-4o + text-embedding-3-large", rola:"wspiera kodera: in-context learning, few-shot, iteracyjne uzgadnianie z badaczem",
+     walidacja:"IoU + Modified Hausdorff Distance (metryki osadzeń; NIE kappa)",
+     wniosek:"LLM dobry w dedukcji, słabo naśladuje głębsze spojrzenie interpretacyjne; wpływ dwukierunkowy (badacz ↔ model)",
+     stan:"wyważone"},
+    {title:"Goyanes, Lopezosa & Jordá 2025", subt:"Thematic analysis with ChatGPT · Quality & Quantity",
+     typ:"indukcyjne (analiza tematyczna)", dane:"transkrypcje wywiadów", model:"ChatGPT",
+     rola:"wspiera — protokół 6 kroków (przygotowanie → definiowanie → interakcja → iteracja → walidacja → interpretacja)",
+     walidacja:"rzetelność protokołu; jakościowo; brak kappa",
+     wniosek:"ChatGPT ułatwia, zwłaszcza wczesne etapy i obszerne transkrypcje; nie zastępuje kontekstu i refleksyjności człowieka; granularność zależy od jakości promptu",
+     stan:"wyważone"},
+    {title:"Hayes 2025", subt:"„Conversing\" With Qualitative Data · Int. J. Qualitative Methods",
+     typ:"indukcyjne / eksploracyjne („rozmowa\" z danymi)", dane:"⚠ artykuł metodologiczno-demonstracyjny (brak osobnego zbioru)",
+     model:"GPT / LLM ogólnie", rola:"aktywny partner: przyspiesza transkrypcję, kodowanie, identyfikację tematów",
+     walidacja:"jakościowo; nacisk na weryfikację przez badacza; brak kappa",
+     wniosek:"LLM rozszerza warsztat, nie zastępuje eksperta; człowiek odpowiada za prompty, weryfikację i ramy; etyka (dane, bias)",
+     stan:"entuzjastyczno–wyważone"},
+    {title:"Schroeder et al. 2024/25", subt:"LLMs in Qualitative Research: Uses, Tensions, Intentions · arXiv (MIT/Cornell)",
+     typ:"oba — badanie postaw, nie metoda", dane:"wywiady z 20 badaczami jakościowymi",
+     model:"ChatGPT i podobne (ogólnie)", rola:"różne etapy badania; LLM jako „rozmówca\"/współpracownik", walidacja:"nie dotyczy (need-finding)",
+     wniosek:"LLM-y obiecujące, ale pilny brak norm i narzędzi etycznych; szerokie, przypadkowe użycie zagraża intencjonalności kluczowej dla badań jakościowych",
+     stan:"wyważone–krytyczne"},
+    {title:"Roberts, Baker & Andrew 2024", subt:"AI & qualitative research: promise and perils · Critical Perspectives on Accounting",
+     typ:"nie dotyczy — esej krytyczno-teoretyczny", dane:"brak danych empirycznych (analiza koncepcyjna)",
+     model:"ChatGPT (ogólnie)", rola:"omawia LLM jako „asystenta\" na każdym etapie badania", walidacja:"nie dotyczy",
+     wniosek:"LLM imituje, nie rozumie; ryzyko deskillingu i uzależnienia badacza; brak wrażliwości etycznej; prawdziwe badanie jakościowe robi tylko człowiek",
+     stan:"krytyczne"},
+    {title:"Koehl & Vangsness 2023", subt:"Measuring Latent Trust Patterns in LLMs in the Context of Human-AI Teaming · z Elicit · ⚠ styczny, do weryfikacji",
+     typ:"brak danych (artykuł nie precyzuje)", dane:"odpowiedzi jakościowe (kontekst: zaufanie do automatyzacji / human-AI teaming)",
+     model:"trzy LLM-y — nazwy niepodane", rola:"wspiera kodera", walidacja:"brak danych",
+     wniosek:"LLM-y rokują do analizy odpowiedzi jakościowych, ale wynik dotyczy ogólnej metodologii — nie samego kodowania ani samouciszenia",
+     stan:"wyważone"},
+    {title:"(z Elicit — do uzupełnienia po 14:00)", subt:"", typ:"", dane:"", model:"", rola:"", walidacja:"", wniosek:"", stan:"nie dotyczy"}
+  ],
+  synth:
+    "Zdanie spinające: W przeglądanych pracach krystalizuje się podział wedle typu kodowania — przy kodowaniu DEDUKCYJNYM (gotowy schemat) zgodność da się i mierzy ilościowo (Tai: LLMq vs koderzy; Oksanen: IoU/MHD), natomiast przy kodowaniu INDUKCYJNYM (kody wyłaniają się z danych) walidacja jest jakościowa, a LLM pełni rolę wspierającą, nie zastępującą badacza (Hayes, Goyanes). Prace czysto krytyczne/koncepcyjne (Roberts; Schroeder) przesuwają akcent na etykę i ryzyko deskillingu, nie na metrykę.\n\n"+
+    "Oś własnej pracy (człowiek vs Claude przez kappa): • WSPIERAJĄ pomysł pomiaru zgodności człowiek↔LLM: Dunivin 2025 i Tai 2024 — najbliżej mojego designu (dedukcja + ilościowa miara zgodności; Dunivin wprost Cohen's κ vs gold standard), Oksanen (pomiar zgodności, inną metryką niż kappa). • NIUANSUJĄ/OSTRZEGAJĄ: Roberts i Schroeder (etyka, deskilling, brak norm) — materiał do Ograniczeń i Kwestii etycznych, nie kontrargument. • LUKA, którą wypełniasz: nikt nie robi tego dla kodowania dedukcyjnego opartego na STSS ani dla samouciszenia w naturalnych tekstach z forów (potwierdzone w Elicit — brak prac LLM × samouciszenie)."
+};
+
+let data;
+
+function load(){
+  try{ const s = localStorage.getItem(STORE); if(s){ data = JSON.parse(s); return; } }catch(e){}
+  data = JSON.parse(JSON.stringify(SEED));
+}
+function save(){
+  try{ localStorage.setItem(STORE, JSON.stringify(data)); flashSaved(); }catch(e){}
+}
+let savedT;
+function flashSaved(){ const el=document.getElementById('saved'); el.classList.add('show');
+  clearTimeout(savedT); savedT=setTimeout(()=>el.classList.remove('show'),900); }
+
+function classFor(stan){ const f=STAN_OPTS.find(o=>o[0]===stan); return f?f[1]:'t-nd'; }
+function esc(t){ return (t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function render(){
+  const tb=document.getElementById('tbody');
+  tb.innerHTML = data.rows.map((r,i)=>{
+    const cls = classFor(r.stan);
+    const opts = STAN_OPTS.map(o=>`<option value="${esc(o[0])}"${o[0]===r.stan?' selected':''}>${esc(o[0])}</option>`).join('');
+    const dataCells = COLS.map(c=>
+      `<td><div class="cell" contenteditable="true" data-i="${i}" data-f="${c[0]}">${esc(r[c[0]])}</div></td>`
+    ).join('');
+    return `<tr>
+      <td class="num">${i+1}</td>
+      <td>
+        <div class="cell title" contenteditable="true" data-i="${i}" data-f="title">${esc(r.title)}</div>
+        <div class="cell subt" contenteditable="true" data-i="${i}" data-f="subt">${esc(r.subt)}</div>
+      </td>
+      ${COLS.slice(0,1).map(c=>`<td><div class="cell" contenteditable="true" data-i="${i}" data-f="typ">${esc(r.typ)}</div></td>`).join('')}
+      <td><div class="cell" contenteditable="true" data-i="${i}" data-f="dane">${esc(r.dane)}</div></td>
+      <td><div class="cell" contenteditable="true" data-i="${i}" data-f="model">${esc(r.model)}</div></td>
+      <td><div class="cell" contenteditable="true" data-i="${i}" data-f="rola">${esc(r.rola)}</div></td>
+      <td><div class="cell" contenteditable="true" data-i="${i}" data-f="walidacja">${esc(r.walidacja)}</div></td>
+      <td><div class="cell" contenteditable="true" data-i="${i}" data-f="wniosek">${esc(r.wniosek)}</div></td>
+      <td class="stan" data-c="${cls}"><select class="stan" data-i="${i}">${opts}</select></td>
+      <td class="act"><button class="del" title="Usuń wiersz" data-i="${i}">✕</button></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('synth').innerText = data.synth || '';
+}
+
+// edycja komórek (delegacja — nie przerysowujemy, by nie tracić kursora)
+document.getElementById('tbody').addEventListener('input', e=>{
+  const c=e.target.closest('.cell'); if(!c) return;
+  data.rows[+c.dataset.i][c.dataset.f] = c.innerText;
+  save();
+});
+document.getElementById('tbody').addEventListener('change', e=>{
+  const s=e.target.closest('select.stan'); if(!s) return;
+  const i=+s.dataset.i; data.rows[i].stan = s.value;
+  s.closest('td.stan').dataset.c = classFor(s.value);
+  save();
+});
+document.getElementById('tbody').addEventListener('click', e=>{
+  const b=e.target.closest('.del'); if(!b) return;
+  const i=+b.dataset.i;
+  if(confirm('Usunąć wiersz '+(i+1)+'?')){ data.rows.splice(i,1); render(); save(); }
+});
+
+function addRow(){
+  data.rows.push({title:"Nowy artykuł",subt:"",typ:"",dane:"",model:"",rola:"",walidacja:"",wniosek:"",stan:"nie dotyczy"});
+  render(); save();
+  const cells=document.querySelectorAll('#tbody tr:last-child .cell');
+  if(cells.length) cells[0].focus();
+}
+function saveSynth(){ data.synth=document.getElementById('synth').innerText; save(); }
+
+function resetData(){
+  if(confirm('Przywrócić dane wyjściowe? Bieżące zmiany w tej przeglądarce zostaną nadpisane (zrób wcześniej „Pobierz kopię", jeśli chcesz je zachować).')){
+    data=JSON.parse(JSON.stringify(SEED)); render(); save();
+  }
+}
+
+function download(name, text, type){
+  const blob=new Blob([text],{type:type}); const u=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=u; a.download=name; a.click(); URL.revokeObjectURL(u);
+}
+function stamp(){ const d=new Date(); const p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes()); }
+
+function exportJSON(){ download('tabela_LLM_'+stamp()+'.json', JSON.stringify(data,null,2), 'application/json'); }
+
+function importJSON(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{ try{ const o=JSON.parse(rd.result);
+    if(o&&Array.isArray(o.rows)){ data=o; render(); save(); alert('Wczytano kopię.'); }
+    else alert('To nie wygląda na kopię tej tabeli.'); }
+    catch(e){ alert('Nie udało się wczytać pliku.'); } };
+  rd.readAsText(f); ev.target.value='';
+}
+
+function exportCSV(){
+  const head=['#','Autor / rok','Podtytuł / źródło','Typ kodowania','Dane','Model LLM','Rola LLM','Walidacja zgodności','Główny wniosek','Stanowisko'];
+  const q=s=>'"'+String(s||'').replace(/"/g,'""').replace(/\n/g,' ')+'"';
+  const lines=[head.map(q).join(';')];
+  data.rows.forEach((r,i)=>lines.push([i+1,r.title,r.subt,r.typ,r.dane,r.model,r.rola,r.walidacja,r.wniosek,r.stan].map(q).join(';')));
+  download('tabela_LLM_'+stamp()+'.csv', '﻿'+lines.join('\r\n'), 'text/csv;charset=utf-8');
+}
+
+load(); render();
+</script>
+</body>
+</html>

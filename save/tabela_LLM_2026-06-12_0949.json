@@ -1,0 +1,93 @@
+{
+  "rows": [
+    {
+      "title": "Tai et al. 2024",
+      "subt": "An Examination of the Use of LLMs to Aid Analysis of Textual Data · Int. J. Qualitative Methods · notatka: tai_et_al_2024.md · ⭐ główny punkt odniesienia",
+      "typ": "dedukcyjne",
+      "dane": "3 fragmenty wywiadów (naukowcy STEM, projekt Crossover); 5 kodów",
+      "model": "ChatGPT 3.5",
+      "rola": "dodatkowy „rater\"/walidacja; 160 iteracji",
+      "walidacja": "LLMq (odsetek „tak\" w iteracjach), cutoff 0.950; porównanie z 3 koderami ludzkimi",
+      "wniosek": "wielokrotne iteracje stabilniejsze niż 1 odpowiedź; LLM jako dodatkowy rater bez rekrutacji; rozbieżności produktywne (rewizja codebooka)",
+      "stan": "wyważone"
+    },
+    {
+      "title": "Dunivin 2025",
+      "subt": "Scaling hermeneutics: a guide to qualitative coding with LLMs for reflexive content analysis · EPJ Data Science · ⭐ drugi główny punkt odniesienia (dedukcja + Cohen's κ)",
+      "typ": "dedukcyjne (content analysis wg codebooka; workflow hybrydowy człowiek+LLM)",
+      "dane": "fragmenty artykułów New York Times (1970–2023) o W.E.B. Du Bois; gold standard 111 akapitów; kody socjo-historyczne",
+      "model": "GPT-4 (główny) + GPT-3.5 (porównanie); temperatura 0",
+      "rola": "po walidacji zastępuje ręczne kodowanie przy skalowaniu; człowiek zachowuje przywództwo interpretacyjne",
+      "walidacja": "Cohen's κ + Gwet's AC1 + F1 vs gold standard; GPT-4 κ do 0.79–1.00 (3/9 tasków > 0.75); GPT-3.5 śr. 0.34",
+      "wniosek": "GPT-4 ≈ człowiek w dedukcji; chain-of-thought i „jeden kod = jeden prompt\" podnoszą zgodność; definicje kodów przepisać „pod maszynę\"; gold standard dzielić na train/test",
+      "stan": "wyważone"
+    },
+    {
+      "title": "Oksanen et al. 2025 — LLMCode",
+      "subt": "notatka: oksanen_et_al_2025.md + pełne tłumaczenie",
+      "typ": "oba (główny nacisk: indukcyjne)",
+      "dane": "posty z Reddita (gry) + transkrypcje wywiadów; 26 projektantów (2 badania)",
+      "model": "GPT-4o + text-embedding-3-large",
+      "rola": "wspiera kodera: in-context learning, few-shot, iteracyjne uzgadnianie z badaczem",
+      "walidacja": "IoU + Modified Hausdorff Distance (metryki osadzeń; NIE kappa)",
+      "wniosek": "LLM dobry w dedukcji, słabo naśladuje głębsze spojrzenie interpretacyjne; wpływ dwukierunkowy (badacz ↔ model)",
+      "stan": "wyważone"
+    },
+    {
+      "title": "Goyanes, Lopezosa & Jordá 2025",
+      "subt": "Thematic analysis with ChatGPT · Quality & Quantity",
+      "typ": "indukcyjne (analiza tematyczna)",
+      "dane": "transkrypcje wywiadów",
+      "model": "ChatGPT",
+      "rola": "wspiera — protokół 6 kroków (przygotowanie → definiowanie → interakcja → iteracja → walidacja → interpretacja)",
+      "walidacja": "rzetelność protokołu; jakościowo; brak kappa",
+      "wniosek": "ChatGPT ułatwia, zwłaszcza wczesne etapy i obszerne transkrypcje; nie zastępuje kontekstu i refleksyjności człowieka; granularność zależy od jakości promptu",
+      "stan": "wyważone"
+    },
+    {
+      "title": "Hayes 2025",
+      "subt": "„Conversing\" With Qualitative Data · Int. J. Qualitative Methods",
+      "typ": "indukcyjne / eksploracyjne („rozmowa\" z danymi)",
+      "dane": "⚠ artykuł metodologiczno-demonstracyjny (brak osobnego zbioru)",
+      "model": "GPT / LLM ogólnie",
+      "rola": "aktywny partner: przyspiesza transkrypcję, kodowanie, identyfikację tematów",
+      "walidacja": "jakościowo; nacisk na weryfikację przez badacza; brak kappa",
+      "wniosek": "LLM rozszerza warsztat, nie zastępuje eksperta; człowiek odpowiada za prompty, weryfikację i ramy; etyka (dane, bias)",
+      "stan": "entuzjastyczno–wyważone"
+    },
+    {
+      "title": "Schroeder et al. 2024/25",
+      "subt": "LLMs in Qualitative Research: Uses, Tensions, Intentions · arXiv (MIT/Cornell)",
+      "typ": "oba — badanie postaw, nie metoda",
+      "dane": "wywiady z 20 badaczami jakościowymi",
+      "model": "ChatGPT i podobne (ogólnie)",
+      "rola": "różne etapy badania; LLM jako „rozmówca\"/współpracownik",
+      "walidacja": "nie dotyczy (need-finding)",
+      "wniosek": "LLM-y obiecujące, ale pilny brak norm i narzędzi etycznych; szerokie, przypadkowe użycie zagraża intencjonalności kluczowej dla badań jakościowych",
+      "stan": "wyważone–krytyczne"
+    },
+    {
+      "title": "Roberts, Baker & Andrew 2024",
+      "subt": "AI & qualitative research: promise and perils · Critical Perspectives on Accounting",
+      "typ": "nie dotyczy — esej krytyczno-teoretyczny",
+      "dane": "brak danych empirycznych (analiza koncepcyjna)",
+      "model": "ChatGPT (ogólnie)",
+      "rola": "omawia LLM jako „asystenta\" na każdym etapie badania",
+      "walidacja": "nie dotyczy",
+      "wniosek": "LLM imituje, nie rozumie; ryzyko deskillingu i uzależnienia badacza; brak wrażliwości etycznej; prawdziwe badanie jakościowe robi tylko człowiek",
+      "stan": "krytyczne"
+    },
+    {
+      "title": "Koehl & Vangsness 2023",
+      "subt": "Measuring Latent Trust Patterns in LLMs in the Context of Human-AI Teaming · z Elicit · ⚠ styczny, do weryfikacji",
+      "typ": "brak danych (artykuł nie precyzuje)",
+      "dane": "odpowiedzi jakościowe (kontekst: zaufanie do automatyzacji / human-AI teaming)",
+      "model": "trzy LLM-y — nazwy niepodane",
+      "rola": "wspiera kodera",
+      "walidacja": "brak danych",
+      "wniosek": "LLM-y rokują do analizy odpowiedzi jakościowych, ale wynik dotyczy ogólnej metodologii — nie samego kodowania ani samouciszenia",
+      "stan": "wyważone"
+    }
+  ],
+  "synth": "Zdanie spinające: W przeglądanych pracach krystalizuje się podział wedle typu kodowania — przy kodowaniu DEDUKCYJNYM (gotowy schemat) zgodność da się i mierzy ilościowo (Tai: LLMq vs koderzy; Oksanen: IoU/MHD), natomiast przy kodowaniu INDUKCYJNYM (kody wyłaniają się z danych) walidacja jest jakościowa, a LLM pełni rolę wspierającą, nie zastępującą badacza (Hayes, Goyanes). Prace czysto krytyczne/koncepcyjne (Roberts; Schroeder) przesuwają akcent na etykę i ryzyko deskillingu, nie na metrykę.\n\nOś własnej pracy (człowiek vs Claude przez kappa): • WSPIERAJĄ pomysł pomiaru zgodności człowiek↔LLM: Dunivin 2025 i Tai 2024 — najbliżej mojego designu (dedukcja + ilościowa miara zgodności; Dunivin wprost Cohen's κ vs gold standard), Oksanen (pomiar zgodności, inną metryką niż kappa). • NIUANSUJĄ/OSTRZEGAJĄ: Roberts i Schroeder (etyka, deskilling, brak norm) — materiał do Ograniczeń i Kwestii etycznych, nie kontrargument. • LUKA, którą wypełniasz: nikt nie robi tego dla kodowania dedukcyjnego opartego na STSS ani dla samouciszenia w naturalnych tekstach z forów (potwierdzone w Elicit — brak prac LLM × samouciszenie)."
+}
